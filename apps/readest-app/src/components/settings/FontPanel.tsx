@@ -140,6 +140,10 @@ const FontPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterReset 
   const [sansSerifFont, setSansSerifFont] = useState(viewSettings.sansSerifFont);
   const [monospaceFont, setMonospaceFont] = useState(viewSettings.monospaceFont);
   const [fontWeight, setFontWeight] = useState(viewSettings.fontWeight);
+  const [bionicReading, setBionicReading] = useState(viewSettings.bionicReading);
+  const [bionicReadingBoldRatio, setBionicReadingBoldRatio] = useState(
+    Math.round((viewSettings.bionicReadingBoldRatio ?? 0.5) * 100),
+  );
 
   const [customFonts, setCustomFonts] = useState<string[]>(getFontFamilies());
   const [CJKFonts, setCJKFonts] = useState<string[]>(() => {
@@ -159,6 +163,9 @@ const FontPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterReset 
       sansSerifFont: setSansSerifFont,
       monospaceFont: setMonospaceFont,
       fontWeight: setFontWeight,
+      bionicReading: setBionicReading,
+      bionicReadingBoldRatio: (value) =>
+        setBionicReadingBoldRatio(Math.round((value as number) * 100)),
     });
   };
 
@@ -263,6 +270,17 @@ const FontPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterReset 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [overrideFont]);
 
+  useEffect(() => {
+    saveViewSettings(envConfig, bookKey, 'bionicReading', bionicReading);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bionicReading]);
+
+  useEffect(() => {
+    const ratio = Math.min(0.8, Math.max(0.3, bionicReadingBoldRatio / 100));
+    saveViewSettings(envConfig, bookKey, 'bionicReadingBoldRatio', ratio);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bionicReadingBoldRatio]);
+
   const handleFontFamilyFont = (option: string) => {
     switch (option) {
       case 'Serif':
@@ -298,6 +316,37 @@ const FontPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterReset 
           onChange={() => setOverrideFont(!overrideFont)}
         />
       </div>
+
+      <div
+        data-setting-id='settings.font.bionicReading'
+        className='flex items-center justify-between'
+      >
+        <h2 className='font-medium'>{_('Bionic Reading')}</h2>
+        <input
+          type='checkbox'
+          className='toggle'
+          checked={bionicReading}
+          onChange={() => setBionicReading(!bionicReading)}
+        />
+      </div>
+
+      {bionicReading && (
+        <div className='w-full' data-setting-id='settings.font.bionicReadingBoldRatio'>
+          <h2 className='mb-2 font-medium'>{_('Bionic Boldness (%)')}</h2>
+          <div className='card border-base-200 border shadow'>
+            <div className='divide-base-200 divide-y'>
+              <NumberInput
+                label={_('Bold prefix ratio')}
+                value={bionicReadingBoldRatio}
+                onChange={setBionicReadingBoldRatio}
+                min={30}
+                max={80}
+                step={5}
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className='w-full'>
         <h2 className='mb-2 font-medium'>{_('Font Size')}</h2>

@@ -218,6 +218,8 @@ export const DEFAULT_BOOK_STYLE: BookStyle = {
   wordSpacing: 0,
   letterSpacing: 0,
   textIndent: 0,
+  bionicReading: false,
+  bionicReadingBoldRatio: 0.5,
   fullJustification: true,
   hyphenation: true,
   theme: 'light',

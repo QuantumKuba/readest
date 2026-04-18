@@ -481,12 +481,19 @@ describe('services/constants', () => {
     it('has boolean style flags', () => {
       expect(typeof DEFAULT_BOOK_STYLE.fullJustification).toBe('boolean');
       expect(typeof DEFAULT_BOOK_STYLE.hyphenation).toBe('boolean');
+      expect(typeof DEFAULT_BOOK_STYLE.bionicReading).toBe('boolean');
       expect(typeof DEFAULT_BOOK_STYLE.invertImgColorInDark).toBe('boolean');
       expect(typeof DEFAULT_BOOK_STYLE.overrideFont).toBe('boolean');
       expect(typeof DEFAULT_BOOK_STYLE.overrideLayout).toBe('boolean');
       expect(typeof DEFAULT_BOOK_STYLE.overrideColor).toBe('boolean');
       expect(typeof DEFAULT_BOOK_STYLE.codeHighlighting).toBe('boolean');
       expect(typeof DEFAULT_BOOK_STYLE.keepCoverSpread).toBe('boolean');
+    });
+
+    it('has valid bionic reading ratio defaults', () => {
+      expect(typeof DEFAULT_BOOK_STYLE.bionicReadingBoldRatio).toBe('number');
+      expect(DEFAULT_BOOK_STYLE.bionicReadingBoldRatio).toBeGreaterThanOrEqual(0.3);
+      expect(DEFAULT_BOOK_STYLE.bionicReadingBoldRatio).toBeLessThanOrEqual(0.8);
     });
 
     it('has theme and appearance settings', () => {

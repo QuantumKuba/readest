@@ -65,6 +65,7 @@ import { handleA11yNavigation } from '@/utils/a11y';
 import { isCJKLang } from '@/utils/lang';
 import { getLocale } from '@/utils/misc';
 import { isFontType } from '@/utils/font';
+import { applyBionicReadingToDocument, removeBionicReadingFromDocument } from '@/utils/bionic';
 import { ParagraphControl } from './paragraph';
 import Spinner from '@/components/Spinner';
 import KOSyncConflictResolver from './KOSyncResolver';
@@ -107,6 +108,7 @@ const FoliateViewer: React.FC<{
   const [loading, setLoading] = useState(false);
   const [scrollMargins, setScrollMargins] = useState({ top: 0, bottom: 0 });
   const docLoaded = useRef(false);
+  const bionicCleanupRef = useRef(new Map<Document, (() => void) | null>());
 
   useAutoFocus<HTMLDivElement>({ ref: containerRef });
 
@@ -127,6 +129,44 @@ const FoliateViewer: React.FC<{
   useBookCoverAutoSave(bookKey);
   const { syncState, conflictDetails, resolveWithLocal, resolveWithRemote } = useKOSync(bookKey);
   useTextTranslation(bookKey, viewRef.current);
+
+  const applyBionicReading = useCallback(
+    (doc: Document) => {
+      const previousCleanup = bionicCleanupRef.current.get(doc);
+      if (previousCleanup) {
+        previousCleanup();
+        bionicCleanupRef.current.delete(doc);
+      }
+
+      removeBionicReadingFromDocument(doc);
+
+      const latestSettings = getViewSettings(bookKey);
+      if (!latestSettings?.bionicReading) return;
+
+      const cleanup = applyBionicReadingToDocument(
+        doc,
+        latestSettings.bionicReadingBoldRatio ?? 0.5,
+      );
+      if (cleanup) {
+        bionicCleanupRef.current.set(doc, cleanup);
+      }
+    },
+    [bookKey, getViewSettings],
+  );
+
+  useEffect(() => {
+    const docs = viewRef.current?.renderer.getContents() ?? [];
+    docs.forEach(({ doc }) => {
+      if (doc) applyBionicReading(doc);
+    });
+  }, [applyBionicReading, viewSettings?.bionicReading, viewSettings?.bionicReadingBoldRatio]);
+
+  useEffect(() => {
+    return () => {
+      bionicCleanupRef.current.forEach((cleanup) => cleanup?.());
+      bionicCleanupRef.current.clear();
+    };
+  }, []);
 
   const progressRelocateHandler = (event: Event) => {
     const detail = (event as CustomEvent).detail;
@@ -255,6 +295,7 @@ const FoliateViewer: React.FC<{
       applyScrollModeClass(detail.doc, viewSettings.scrolled || false);
       applyScrollbarStyle(document, viewSettings.hideScrollbar || false);
       keepTextAlignment(detail.doc);
+      applyBionicReading(detail.doc);
       handleA11yNavigation(viewRef.current, detail.doc, {
         skipToLastPosCallback: skipToReadingPosition,
         skipToLastPosLabel: _('Skip to last reading position'),

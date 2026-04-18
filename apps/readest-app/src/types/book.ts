@@ -182,6 +182,8 @@ export interface BookStyle {
   wordSpacing: number;
   letterSpacing: number;
   textIndent: number;
+  bionicReading: boolean;
+  bionicReadingBoldRatio: number;
   fullJustification: boolean;
   hyphenation: boolean;
   theme: string;
